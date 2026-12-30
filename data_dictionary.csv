@@ -1,0 +1,23 @@
+field,unit,definition
+window,text,Fixed holdout or one expanding-window fold. The holdout overlaps folds 4 and 5.
+train_start,timestamp,First usable feature after the 49-bar warm-up.
+last_fit_feature,timestamp,Time of the final feature vector used for training.
+last_seen,timestamp,Latest price used to resolve any training target.
+train_labels,count,Number of resolved training labels.
+test_start,timestamp,"First unseen test bar, stamped at bar start."
+test_end,timestamp,Last observed bar in this window.
+test_bars,count,Observations in the simulation window.
+test_labels,count,Test outcomes resolved within this window. Excludes the last three bars.
+auc,ratio,ROC AUC of the predicted probability of a higher close three bars ahead.
+constant_auc,ratio,AUC of a constant score in this two-class window. Buy-and-hold makes no forecasts.
+final_value,USD,"Strategy account value at exit from a USD 100,000 start."
+strategy_return,fraction,Net strategy return for this period. Multiply by 100 for percent.
+buy_hold_return,fraction,Net return of the matched passive account.
+excess_return,fraction,Strategy return minus passive return. Multiply by 100 for percentage points.
+max_drawdown,fraction,"Largest strategy bar-close peak-to-trough loss, expressed as a positive fraction."
+buy_hold_max_drawdown,fraction,"Largest passive bar-close peak-to-trough loss, expressed as a positive fraction."
+entries,count,"Completed strategy entries, long and short."
+rejected,count,"Unfilled strategy orders rejected, cancelled, expired or refused on margin."
+zero_volume_fills,count,Strategy entries or exits on bars showing zero reported volume.
+buy_hold_zero_volume_fills,count,Passive executions on bars showing zero reported volume.
+sha256,text,"SHA-256 of the normalized hourly price CSV, kept outside the release."
