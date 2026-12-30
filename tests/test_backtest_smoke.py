@@ -3,7 +3,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-backtrader = pytest.importorskip("backtrader")
 
 from modules.backtesting_workflow import run_backtest
 
@@ -16,7 +15,7 @@ def test_backtest_runs_with_dummy_model():
 
     # Build a minimal OHLCV DataFrame (>= 50 rows for indicators used internally)
     n = 80
-    idx = pd.date_range("2023-01-01", periods=n, freq="H")
+    idx = pd.date_range("2023-01-01", periods=n, freq="h")
     close = 100 + np.linspace(0, 2, n) + 0.5 * np.sin(np.linspace(0, 6.28, n))
     df = pd.DataFrame(
         {

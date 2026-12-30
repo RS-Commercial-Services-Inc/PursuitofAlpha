@@ -1,18 +1,16 @@
-import argparse
-import subprocess
-import sys
-from pathlib import Path
+"""Train, backtest and walk forward on a single snapshot."""
 
-PIPELINE_MODULES = ("pipelines.train_pipeline", "pipelines.backtest_pipeline")
+from pipelines.backtest_pipeline import backtest
+from pipelines.settings import input_args
+from pipelines.train_pipeline import train
+from pipelines.walk_forward import run_folds
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train and backtest the equity model")
-    parser.parse_args()
-
-    project_root = Path(__file__).resolve().parents[1]
-    for module in PIPELINE_MODULES:
-        subprocess.run([sys.executable, "-m", module], cwd=project_root, check=True)
+    args = input_args("Train, backtest and walk forward on one AAPL sample")
+    bundle, data = train(args.end, args.snapshot)
+    backtest(bundle, data)
+    run_folds(data, bundle["sha256"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 530" width="1120" height="530" role="img">
+  <title>AAPL strategy and buy-and-hold returns and maximum drawdowns by test window</title>
+  <desc>The strategy lagged buy-and-hold in three of five folds and in the overlapping holdout. The table in the README lists every value.</desc>
+  <rect x="0" y="0" width="1120" height="530" fill="#ffffff" rx="15" />
+  <text x="26" y="39" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" text-anchor="start">Hourly AAPL  /  Out-of-sample results</text>
+  <rect x="741" y="26" width="22" height="12" fill="#1159a1" rx="2" />
+  <text x="774" y="38" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">Strategy</text>
+  <rect x="903" y="26" width="22" height="12" fill="#00806c" rx="2" />
+  <text x="936" y="38" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">Buy-and-hold</text>
+  <text x="26" y="70" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">Each account starts at $100,000. Returns include 0.05% commission per side.</text>
+  <rect x="24" y="87" width="1072" height="1" fill="#d9e3ed" rx="0" />
+  <text x="26" y="117" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">Window</text>
+  <text x="140" y="117" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">ROC AUC</text>
+  <text x="315" y="117" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">Net return</text>
+  <text x="771" y="117" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">Maximum drawdown</text>
+  <rect x="16" y="149" width="1088" height="57" fill="#edf3f9" rx="6" />
+  <text x="333.0" y="141" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">-10%</text>
+  <rect x="333.0" y="149" width="1" height="332" fill="#d6e0ea" rx="0" />
+  <text x="427.0" y="141" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">0%</text>
+  <rect x="427.0" y="149" width="1.6" height="332" fill="#74879a" rx="0" />
+  <text x="521.0" y="141" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">10%</text>
+  <rect x="521.0" y="149" width="1" height="332" fill="#d6e0ea" rx="0" />
+  <text x="615.0" y="141" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">20%</text>
+  <rect x="615.0" y="149" width="1" height="332" fill="#d6e0ea" rx="0" />
+  <text x="771.0" y="141" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">0%</text>
+  <rect x="771.0" y="149" width="1.6" height="332" fill="#74879a" rx="0" />
+  <text x="834.5" y="141" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">5%</text>
+  <rect x="834.5" y="149" width="1" height="332" fill="#d6e0ea" rx="0" />
+  <text x="898.0" y="141" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">10%</text>
+  <rect x="898.0" y="149" width="1" height="332" fill="#d6e0ea" rx="0" />
+  <text x="961.5" y="141" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">15%</text>
+  <rect x="961.5" y="149" width="1" height="332" fill="#d6e0ea" rx="0" />
+  <text x="1025.0" y="141" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">20%</text>
+  <rect x="1025.0" y="149" width="1" height="332" fill="#d6e0ea" rx="0" />
+  <text x="26" y="183" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">Holdout</text>
+  <text x="176" y="183" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" text-anchor="middle">0.5587</text>
+  <rect x="350.58" y="162" width="76.42" height="12" fill="#1159a1" rx="1" />
+  <text x="343.58" y="173" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="end">-8.13%</text>
+  <rect x="771" y="162" width="217.17" height="12" fill="#1159a1" rx="1" />
+  <text x="995.17" y="173" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">17.10%</text>
+  <rect x="427" y="182" width="104.72" height="12" fill="#00806c" rx="1" />
+  <text x="538.72" y="193" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">11.14%</text>
+  <rect x="771" y="182" width="115.7" height="12" fill="#00806c" rx="1" />
+  <text x="893.7" y="193" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">9.11%</text>
+  <text x="26" y="246" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">Fold 1</text>
+  <text x="176" y="246" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" text-anchor="middle">0.4695</text>
+  <rect x="427" y="225" width="66.46" height="12" fill="#1159a1" rx="1" />
+  <text x="500.46" y="236" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">7.07%</text>
+  <rect x="771" y="225" width="118.49" height="12" fill="#1159a1" rx="1" />
+  <text x="896.49" y="236" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">9.33%</text>
+  <rect x="379.62" y="245" width="47.38" height="12" fill="#00806c" rx="1" />
+  <text x="372.62" y="256" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="end">-5.04%</text>
+  <rect x="771" y="245" width="139.19" height="12" fill="#00806c" rx="1" />
+  <text x="917.19" y="256" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">10.96%</text>
+  <text x="26" y="300" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">Fold 2</text>
+  <text x="176" y="300" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" text-anchor="middle">0.5608</text>
+  <rect x="427" y="279" width="40.89" height="12" fill="#1159a1" rx="1" />
+  <text x="474.89" y="290" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">4.35%</text>
+  <rect x="771" y="279" width="109.47" height="12" fill="#1159a1" rx="1" />
+  <text x="887.47" y="290" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">8.62%</text>
+  <rect x="427" y="299" width="225.79" height="12" fill="#00806c" rx="1" />
+  <text x="659.79" y="310" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">24.02%</text>
+  <rect x="771" y="299" width="65.02" height="12" fill="#00806c" rx="1" />
+  <text x="843.02" y="310" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">5.12%</text>
+  <text x="26" y="354" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">Fold 3</text>
+  <text x="176" y="354" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" text-anchor="middle">0.5355</text>
+  <rect x="294.18" y="333" width="132.82" height="12" fill="#1159a1" rx="1" />
+  <text x="287.18" y="344" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="end">-14.13%</text>
+  <rect x="771" y="333" width="226.69" height="12" fill="#1159a1" rx="1" />
+  <text x="1004.69" y="344" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">17.85%</text>
+  <rect x="419.57" y="353" width="7.43" height="12" fill="#00806c" rx="1" />
+  <text x="412.57" y="364" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="end">-0.79%</text>
+  <rect x="771" y="353" width="155.45" height="12" fill="#00806c" rx="1" />
+  <text x="933.45" y="364" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">12.24%</text>
+  <text x="26" y="408" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">Fold 4</text>
+  <text x="176" y="408" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" text-anchor="middle">0.5322</text>
+  <rect x="427" y="387" width="82.25" height="12" fill="#1159a1" rx="1" />
+  <text x="516.25" y="398" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">8.75%</text>
+  <rect x="771" y="387" width="70.74" height="12" fill="#1159a1" rx="1" />
+  <text x="848.74" y="398" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">5.57%</text>
+  <rect x="427" y="407" width="99.55" height="12" fill="#00806c" rx="1" />
+  <text x="533.55" y="418" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">10.59%</text>
+  <rect x="771" y="407" width="67.31" height="12" fill="#00806c" rx="1" />
+  <text x="845.31" y="418" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">5.30%</text>
+  <text x="26" y="462" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">Fold 5</text>
+  <text x="176" y="462" fill="#18293d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" text-anchor="middle">0.5280</text>
+  <rect x="427" y="441" width="67.21" height="12" fill="#1159a1" rx="1" />
+  <text x="501.21" y="452" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">7.15%</text>
+  <rect x="771" y="441" width="117.09" height="12" fill="#1159a1" rx="1" />
+  <text x="895.09" y="452" fill="#1159a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">9.22%</text>
+  <rect x="426.15" y="461" width="0.85" height="12" fill="#00806c" rx="1" />
+  <text x="419.15" y="472" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="end">-0.09%</text>
+  <rect x="771" y="461" width="114.94" height="12" fill="#00806c" rx="1" />
+  <text x="892.94" y="472" fill="#00806c" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start">9.05%</text>
+  <rect x="24" y="490" width="1072" height="1" fill="#d9e3ed" rx="0" />
+  <text x="26" y="515" fill="#526478" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start">The holdout spans folds 4 and 5. Its model stays fixed. The walk-forward study refits at the start of fold 5.</text>
+</svg>

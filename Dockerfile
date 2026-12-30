@@ -1,10 +1,11 @@
-FROM python:3.10-slim AS base
+FROM python:3.12-slim AS base
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements*.txt .
+RUN python -m pip install --no-cache-dir -r requirements.txt -c requirements-lock.txt
 COPY . .
-CMD ["python", "pipelines/full_pipeline.py"]
+CMD ["python", "-m", "pipelines.full_pipeline"]
 
-# Test target includes pytest for running the suite inside Docker
 FROM base AS test
-RUN pip install --no-cache-dir pytest
+RUN python -m pip install --no-cache-dir -r requirements-dev.txt
+
+FROM base AS runtime

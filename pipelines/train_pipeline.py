@@ -1,32 +1,45 @@
-"""
-train_pipeline.py
-Train a GradientBoostingClassifier on Yahoo equity data for the last 3 years.
-"""
+"""Train one AAPL model and save the exact evaluation boundary and input identity."""
 
-import argparse
-import os
-from datetime import datetime, timedelta
+import joblib
+
+from modules.validation import fit_window, holdout_start
+from pipelines.settings import MODEL_PATH, TEST_SIZE, input_args, load_features
+
+
+def format_auc(value):
+    """Do not substitute chance performance for an undefined AUC."""
+    return "N/A" if value is None else f"{value:.4f}"
+
+
+def train(end=None, snapshot=None):
+    """Return the fitted bundle and features for reuse in the same process."""
+    data, source = load_features(end, snapshot)
+    split = holdout_start(len(data), TEST_SIZE)
+    model, record = fit_window(data, split)
+    bundle = {"model": model, **source, **record}
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(bundle, MODEL_PATH)
+    print(f"AAPL 1h | {source['bars']} Yahoo bars | {source['first_bar']} to {source['last_bar']}")
+    print(
+        f"Data checks: {source['sessions']} sessions | "
+        f"{source['sessions_under_seven_bars']} with fewer than 7 bars | "
+        f"{source['zero_volume_bars']} zero-volume bars"
+    )
+    print(f"Input: {source['snapshot']}")
+    print(
+        f"Fit: {record['train_labels']} labels | last feature {record['last_fit_feature']}"
+        f" | last label price {record['last_seen']}"
+    )
+    print(
+        f"Test ROC AUC: {format_auc(record['auc'])} ({record['test_labels']} labels)"
+        f" | Constant score: {format_auc(record['constant_auc'])}"
+    )
+    return bundle, data
+
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train the equity model")
-    parser.parse_args()
-
-    from modules.data_ingestion import download_data
-    from modules.feature_engineering import add_indicators
-    from modules.model_training import prepare_features, save_model, train_classifier
-
-    tickers = ["AAPL"]
-    end_date = datetime.today()
-    start_date = end_date - timedelta(days=3*365)
-    data = download_data(tickers, start_date.strftime("%Y-%m-%d"), end_date.strftime("%Y-%m-%d"))
-    df = data[tickers[0]]
-    df = add_indicators(df)
-    feature_cols = ["sma_10", "sma_30", "rsi_14", "z_score_50"]
-    X, y = prepare_features(df, feature_cols)
-    model, auc = train_classifier(X, y)
-    print(f"Trained model ROC AUC: {auc:.4f}")
-    os.makedirs("models", exist_ok=True)
-    save_model(model, "models/gradient_boost_model.joblib")
+    args = input_args("Train the AAPL classifier and record an independent test period")
+    train(args.end, args.snapshot)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,6 @@
-version: '3.8'
 services:
   app:
     build: .
     volumes:
       - .:/app
-    command: python pipelines/full_pipeline.py
+    command: python -m pipelines.full_pipeline

@@ -1,0 +1,40 @@
+$ make verify
+python main.py --help >/dev/null
+python -m pipelines.train_pipeline --help >/dev/null
+python -m pipelines.backtest_pipeline --help >/dev/null
+python -m pipelines.full_pipeline --help >/dev/null
+python -m pipelines.walk_forward --help >/dev/null
+python -m pipelines.evaluate_model --help >/dev/null
+python project_scaffold.py --help >/dev/null
+python -m pytest tests/test_project_scaffold.py -q
+..                                                                       [100%]
+python -m pytest
+.........................................                                [100%]
+41 passed, 1 deselected in 5.34s
+
+$ make full
+python -m pipelines.full_pipeline
+AAPL 1h | 3450 Yahoo bars | 2025-01-06 09:30:00-05:00 to 2026-12-29 15:30:00-05:00
+Data checks: 497 sessions | 7 with fewer than 7 bars | 10 zero-volume bars
+Input: data/snapshots/AAPL-1h-2026-12-30-d4b7fa5efcad469b0e228f39e35120fa0c61eabc78fef2d5221df54bcf281d09.csv
+Fit: 2717 labels | last feature 2026-08-10 09:30:00-04:00 | last label price 2026-08-10 12:30:00-04:00
+Test ROC AUC: 0.5587 (678 labels) | Constant score: 0.5000
+Test: 2026-08-10 13:30:00-04:00 to 2026-12-29 15:30:00-05:00 (681 bars)
+Final portfolio value: 91870.76
+Strategy return: -8.13% | Max drawdown: 17.10%
+Buy-and-hold return: 11.14% | Max drawdown: 9.11%
+Filled entries: 165 | Rejected: 0
+Fills on zero-volume bars: strategy 1 | buy-and-hold 0
+Walk-forward | AAPL 1h | five fresh accounts, expanding training history
+Fold  Test dates (New York)    AUC     Return   Max DD   B&H ret   B&H DD   Fills  Rejected
+   1  2026-01-07..2026-03-20  0.4695     7.07%    9.33%    -5.04%   10.96%      70         0
+   2  2026-03-20..2026-05-29  0.5608     4.35%    8.62%    24.02%    5.12%      68         0
+   3  2026-06-01..2026-08-10  0.5355   -14.13%   17.85%    -0.79%   12.24%      80         0
+   4  2026-08-10..2026-10-19  0.5322     8.75%    5.57%    10.59%    5.30%      80         0
+   5  2026-10-19..2026-12-29  0.5280     7.15%    9.22%    -0.09%    9.05%      80         0
+Fills on zero-volume bars by fold (strategy / buy-and-hold): 1/0, 0/0, 1/0, 1/0, 0/0
+Fold metrics: metrics/walk_forward.csv
+
+$ python -m pytest -m slow
+.                                                                        [100%]
+1 passed, 41 deselected in 0.91s
