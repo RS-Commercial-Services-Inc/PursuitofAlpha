@@ -1,0 +1,552 @@
+diff --git a/.env b/.env
+deleted file mode 100644
+index 2975e3e..0000000
+--- a/.env
++++ /dev/null
+@@ -1,5 +0,0 @@
+-# Copy to .env and fill keys
+-HUGGINGFACE_TOKEN=
+-TIINGO_API_KEY=
+-POLYGON_API_KEY=
+-NEWSAPI_KEY=
+diff --git a/.gitignore b/.gitignore
+index 1f45c85..3ba7813 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -4,3 +4,6 @@ __pycache__/
+ *.py[cod]
+ 
+ models/*.joblib
++
++.env
++metrics/
+diff --git a/README.md b/README.md
+index e1c8bdd..47d770d 100644
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,25 @@
+ # Pursuit of Alpha
+ 
+-AI-driven quantitative trading framework for model training and strategy backtesting.
++A small, readable Python pipeline that trains a machine learning model on hourly stock
++data, then backtests it on bars the model has never seen. Built for learning and research.
++
++[Kaggle dataset](https://www.kaggle.com/datasets/ryanscarborough/pursuit-of-alpha-ai-trading-framework)
++
++## What It Does
++
++1. Downloads about two years of hourly prices from Yahoo Finance.
++2. Builds four features: two moving averages, RSI, and a z-score.
++3. Trains a gradient boosting classifier to predict direction three bars ahead.
++4. Backtests with commission, position sizing, and a buy-and-hold comparison.
++
++## Status
++
++| Part | State |
++|---|---|
++| Train and backtest pipeline | Working |
++| FinBERT sentiment helpers | Included, not used by the model yet |
++| Real-time sentiment and fundamentals loop | Placeholder |
++| Live or paper trading | Not built |
+ 
+ ## Quick Start
+ 
+@@ -41,6 +60,12 @@ contract, and runs the complete non-slow test suite. GitHub Actions invokes this
+ - `pipelines/`: executable train, backtest, and full-pipeline modules
+ - `tests/`: unit, smoke, scaffold, and documentation contract tests
+ 
++## Known Limits
++
++- One ticker and one train/test split. Walk-forward validation is the next step.
++- Slippage is not modeled. The hourly strategy trades often, so real costs would be higher.
++- Yahoo data is for research and is not survivorship-bias free.
++
+ ## Disclaimer
+ 
+ This project is intended for research and education. Past performance does not indicate
+diff --git a/main.py b/main.py
+index 0497260..ba4e221 100644
+--- a/main.py
++++ b/main.py
+@@ -1,25 +1,5 @@
+-from modules import backtesting_workflow as bw
+-import os
+-import joblib
++"""Train the model, then backtest it. Same as `make full`."""
++from pipelines.full_pipeline import main
+ 
+ if __name__ == "__main__":
+-    tickers = ["AAPL"]
+-    data = bw.download_data(tickers, start="2019-01-01", end="2024-12-31", interval="1h")
+-    if not data:
+-        raise SystemExit("No data downloaded.")
+-
+-    df = bw.create_volume_bars(data[tickers[0]], vol_target=5e6)
+-    df = bw.add_indicators(df, sma_fast=10, sma_slow=30, rsi_window=14, z_window=50)
+-    feature_cols = ["sma_10", "sma_30", "rsi_14", "z_score_50"]
+-    X, y = bw.prepare_features(df, feature_cols)
+-
+-    model, auc = bw.train_classifier(X, y)
+-    print(f"Trained model ROC AUC: {auc:.4f}")
+-
+-    # Save model
+-    model_path = os.path.join("models", "gradient_boost_model.joblib")
+-    joblib.dump(model, model_path)
+-    print(f"Model saved to: {model_path}")
+-
+-    final = bw.run_backtest(model, df)
+-    print(f"Final portfolio value: {final:.2f}")
+\ No newline at end of file
++    main()
+diff --git a/modules/backtesting_workflow.py b/modules/backtesting_workflow.py
+index 272af64..f859a64 100644
+--- a/modules/backtesting_workflow.py
++++ b/modules/backtesting_workflow.py
+@@ -1,57 +1,47 @@
+ """
+ backtesting_workflow.py
+-End-to-end helpers for feature prep, ML strategy, and Backtrader backtesting.
++ML strategy and Backtrader backtesting.
+ """
+ from __future__ import annotations
++
++import backtrader as bt
+ import numpy as np
+ import pandas as pd
+-import backtrader as bt
+ 
+-from .model_training import prepare_features  # imported for potential reuse
++from .feature_engineering import FEATURE_COLS, add_indicators
+ 
+ 
+ class MLStrategy(bt.Strategy):
+-    """Backtrader strategy that queries an ML model on rolling features."""
++    """Trade on one precomputed probability per bar.
++
++    The probability for bar t uses data up to and including bar t. Backtrader fills
++    the resulting market order at the open of bar t+1, so there is no lookahead.
++    """
++
+     params = dict(
+-        model=None,
+-        lookahead=3,
++        proba=None,
+         buy_threshold=0.60,
+         sell_threshold=0.40,
+         hold_period=3,
+-        feature_names=("sma_10", "sma_30", "rsi_14", "z_score_50"),
++        target_pct=0.95,
+     )
+ 
+     def __init__(self):
+         self.bars_since_entry = 0
++        self.entries = 0
+ 
+     def next(self):
+-        window = np.array(self.data.close.get(size=50))
+-        if window.size < 50:
+-            return
+-
+-        sma_10 = window[-10:].mean()
+-        sma_30 = window[-30:].mean()
+-
+-        delta = np.diff(window[-15:])
+-        up = np.clip(delta, 0, None)
+-        down = -np.clip(delta, None, 0) + 1e-8
+-        rs = up.mean() / down.mean()
+-        rsi_14 = 100 - 100 / (1 + rs)
+-
+-        mean50 = window[-50:].mean()
+-        std50 = window[-50:].std() + 1e-12
+-        z_50 = (window[-1] - mean50) / std50
+-
+-        features = np.array([[sma_10, sma_30, rsi_14, z_50]])
+-        prob = float(self.p.model.predict_proba(features)[0, 1])
++        prob = float(self.p.proba[len(self) - 1])
+ 
+         if not self.position:
+             if prob > self.p.buy_threshold:
+-                self.buy(size=1)
+-                self.bars_since_entry = 0
++                self.order_target_percent(target=self.p.target_pct)
+             elif prob < self.p.sell_threshold:
+-                self.sell(size=1)
+-                self.bars_since_entry = 0
++                self.order_target_percent(target=-self.p.target_pct)
++            else:
++                return
++            self.bars_since_entry = 0
++            self.entries += 1
+         else:
+             self.bars_since_entry += 1
+             if self.bars_since_entry >= self.p.hold_period:
+@@ -59,18 +49,44 @@ class MLStrategy(bt.Strategy):
+                 self.bars_since_entry = 0
+ 
+ 
+-def run_backtest(model, df: pd.DataFrame, start_cash: float = 100_000.0, commission: float = 0.0005) -> float:
+-    """Run Backtrader backtest on a single-asset DataFrame with OHLCV columns."""
++def backtest_report(
++    model,
++    df: pd.DataFrame,
++    start_cash: float = 100_000.0,
++    commission: float = 0.0005,
++    target_pct: float = 0.95,
++) -> dict[str, float]:
++    """Backtest one asset and compare it with buy-and-hold over the same bars."""
+     if not isinstance(df.index, pd.DatetimeIndex):
+         raise ValueError("DataFrame must be indexed by DatetimeIndex")
++    if not set(FEATURE_COLS).issubset(df.columns):
++        df = add_indicators(df)
++    if df.empty:
++        raise ValueError("No rows left to backtest after computing indicators")
+ 
+-    data_feed = bt.feeds.PandasData(dataname=df)
++    # Same feature values as training. Recomputing them here caused train/serve skew.
++    proba = np.asarray(model.predict_proba(df[list(FEATURE_COLS)].to_numpy()))[:, 1]
+ 
+     cerebro = bt.Cerebro()
+-    cerebro.adddata(data_feed)
+-    cerebro.addstrategy(MLStrategy, model=model)
++    cerebro.adddata(bt.feeds.PandasData(dataname=df[["Open", "High", "Low", "Close", "Volume"]]))
++    cerebro.addstrategy(MLStrategy, proba=proba, target_pct=target_pct)
++    cerebro.addanalyzer(bt.analyzers.DrawDown, _name="drawdown")
+     cerebro.broker.setcash(start_cash)
+     cerebro.broker.setcommission(commission=commission)
++    strategy = cerebro.run()[0]
++
++    final_value = float(cerebro.broker.getvalue())
++    return {
++        "final_value": final_value,
++        "strategy_return": final_value / start_cash - 1.0,
++        "buy_hold_return": float(df["Close"].iloc[-1] / df["Close"].iloc[0] - 1.0),
++        "max_drawdown": float(strategy.analyzers.drawdown.get_analysis().max.drawdown) / 100.0,
++        "entries": float(strategy.entries),
++    }
++
+ 
+-    cerebro.run()
+-    return float(cerebro.broker.getvalue())
++def run_backtest(
++    model, df: pd.DataFrame, start_cash: float = 100_000.0, commission: float = 0.0005
++) -> float:
++    """Return the final portfolio value. See backtest_report for the full result."""
++    return backtest_report(model, df, start_cash=start_cash, commission=commission)["final_value"]
+diff --git a/modules/data_ingestion.py b/modules/data_ingestion.py
+index e9b209c..924242d 100644
+--- a/modules/data_ingestion.py
++++ b/modules/data_ingestion.py
+@@ -42,7 +42,8 @@ def download_data(
+         )
+         # Normalize columns if MultiIndex arrives
+         if isinstance(df.columns, pd.MultiIndex):
+-            df.columns = [c[-1] for c in df.columns]
++            # yfinance returns (Price, Ticker); the price field is level 0.
++            df.columns = df.columns.get_level_values(0)
+         df = df.dropna(how="any")
+         if not df.empty:
+             if not isinstance(df.index, pd.DatetimeIndex):
+diff --git a/modules/feature_engineering.py b/modules/feature_engineering.py
+index 71c4331..0f39c91 100644
+--- a/modules/feature_engineering.py
++++ b/modules/feature_engineering.py
+@@ -7,6 +7,8 @@ from __future__ import annotations
+ import pandas as pd
+ from ta import momentum
+ 
++FEATURE_COLS = ("sma_10", "sma_30", "rsi_14", "z_score_50")
++
+ 
+ def create_volume_bars(df: pd.DataFrame, vol_target: float = 1e6) -> pd.DataFrame:
+     """
+diff --git a/pipelines/backtest_pipeline.py b/pipelines/backtest_pipeline.py
+index 3e71a42..108530e 100644
+--- a/pipelines/backtest_pipeline.py
++++ b/pipelines/backtest_pipeline.py
+@@ -1,10 +1,10 @@
+ """
+ backtest_pipeline.py
+-Run a backtest using the trained GradientBoostingClassifier and recent Yahoo equity data.
++Backtest the trained model on bars it has never seen.
+ """
+ 
+ import argparse
+-from datetime import datetime, timedelta
++
+ 
+ def main() -> None:
+     parser = argparse.ArgumentParser(description="Backtest the trained equity model")
+@@ -12,22 +12,20 @@ def main() -> None:
+ 
+     import joblib
+ 
+-    from modules.backtesting_workflow import run_backtest
+-    from modules.data_ingestion import download_data
+-    from modules.feature_engineering import add_indicators
+-    from modules.model_training import prepare_features
+-
+-    model = joblib.load("models/gradient_boost_model.joblib")
+-    tickers = ["AAPL"]
+-    end_date = datetime.today()
+-    start_date = end_date - timedelta(days=180)  # last 6 months
+-    data = download_data(tickers, start_date.strftime("%Y-%m-%d"), end_date.strftime("%Y-%m-%d"))
+-    df = data[tickers[0]]
+-    df = add_indicators(df)
+-    feature_cols = ["sma_10", "sma_30", "rsi_14", "z_score_50"]
+-    X, y = prepare_features(df, feature_cols)
+-    final_value = run_backtest(model, df)
+-    print(f"Final portfolio value: {final_value:.2f}")
++    from modules.backtesting_workflow import backtest_report
++    from pipelines.settings import MODEL_PATH, load_features
++
++    bundle = joblib.load(MODEL_PATH)
++    df = load_features()
++    unseen = df[df.index > bundle["last_seen"]]
++    report = backtest_report(bundle["model"], unseen)
++
++    print(f"Out-of-sample window: {unseen.index[0]} to {unseen.index[-1]} ({len(unseen)} bars)")
++    print(f"Final portfolio value: {report['final_value']:.2f}")
++    print(f"Strategy return:       {report['strategy_return']:.2%}")
++    print(f"Buy-and-hold return:   {report['buy_hold_return']:.2%}")
++    print(f"Max drawdown:          {report['max_drawdown']:.2%}")
++    print(f"Entries:               {report['entries']:.0f}")
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/pipelines/evaluate_model.py b/pipelines/evaluate_model.py
+index 4b1085a..7088614 100644
+--- a/pipelines/evaluate_model.py
++++ b/pipelines/evaluate_model.py
+@@ -1,4 +1,4 @@
+-
++from datetime import datetime
+ 
+ import joblib
+ from modules.data_ingestion import download_data
+@@ -12,10 +12,11 @@ import pandas as pd
+ import os
+ 
+ def main():
+-    model = joblib.load("models/gradient_boost_model.joblib")
++    bundle = joblib.load("models/gradient_boost_model.joblib")
++    model = bundle["model"]
+     tickers = ["AAPL", "MSFT"]  # Example: evaluate multiple tickers
+-    start_date = "2025-01-01"
+-    end_date = "2025-08-01"
++    start_date = bundle["last_seen"]  # score only data the model has not seen
++    end_date = datetime.today()
+     metrics_list = []
+     for ticker in tickers:
+         data = download_data([ticker], start_date, end_date)
+@@ -24,6 +25,7 @@ def main():
+             continue
+         df = data[ticker]
+         df = add_indicators(df)
++        df = df[df.index > bundle["last_seen"]]
+         feature_cols = ["sma_10", "sma_30", "rsi_14", "z_score_50"]
+         X, y = prepare_features(df, feature_cols)
+         y_pred = model.predict(X)
+@@ -75,8 +77,6 @@ def main():
+         metrics_df.to_csv("metrics/evaluation_metrics.csv", index=False)
+         print("\nSaved evaluation metrics to metrics/evaluation_metrics.csv")
+ 
+-if __name__ == "__main__":
+-    main()
+ 
+ if __name__ == "__main__":
+-    main()
+\ No newline at end of file
++    main()
+diff --git a/pipelines/settings.py b/pipelines/settings.py
+new file mode 100644
+index 0000000..4abc2c4
+--- /dev/null
++++ b/pipelines/settings.py
+@@ -0,0 +1,23 @@
++"""Settings shared by the train and backtest pipelines."""
++from datetime import datetime, timedelta
++
++TICKER = "AAPL"
++INTERVAL = "1h"
++# Yahoo serves about 730 days of hourly bars. Longer requests come back empty.
++LOOKBACK_DAYS = 725
++TEST_SIZE = 0.2
++LOOKAHEAD = 3
++MODEL_PATH = "models/gradient_boost_model.joblib"
++
++
++def load_features():
++    """Download prices and add indicators, or stop with a clear message."""
++    from modules.data_ingestion import download_data
++    from modules.feature_engineering import add_indicators
++
++    end = datetime.today()
++    start = end - timedelta(days=LOOKBACK_DAYS)
++    data = download_data([TICKER], start, end, interval=INTERVAL)
++    if TICKER not in data:
++        raise SystemExit(f"No {INTERVAL} data returned for {TICKER}. Yahoo may be rate limiting.")
++    return add_indicators(data[TICKER])
+diff --git a/pipelines/train_pipeline.py b/pipelines/train_pipeline.py
+index 7422575..ea246df 100644
+--- a/pipelines/train_pipeline.py
++++ b/pipelines/train_pipeline.py
+@@ -1,32 +1,35 @@
+ """
+ train_pipeline.py
+-Train a GradientBoostingClassifier on Yahoo equity data for the last 3 years.
++Train a GradientBoostingClassifier on recent hourly equity data.
+ """
+ 
+ import argparse
+ import os
+-from datetime import datetime, timedelta
++
+ 
+ def main() -> None:
+     parser = argparse.ArgumentParser(description="Train the equity model")
+     parser.parse_args()
+ 
+-    from modules.data_ingestion import download_data
+-    from modules.feature_engineering import add_indicators
+-    from modules.model_training import prepare_features, save_model, train_classifier
+-
+-    tickers = ["AAPL"]
+-    end_date = datetime.today()
+-    start_date = end_date - timedelta(days=3*365)
+-    data = download_data(tickers, start_date.strftime("%Y-%m-%d"), end_date.strftime("%Y-%m-%d"))
+-    df = data[tickers[0]]
+-    df = add_indicators(df)
+-    feature_cols = ["sma_10", "sma_30", "rsi_14", "z_score_50"]
+-    X, y = prepare_features(df, feature_cols)
+-    model, auc = train_classifier(X, y)
+-    print(f"Trained model ROC AUC: {auc:.4f}")
+-    os.makedirs("models", exist_ok=True)
+-    save_model(model, "models/gradient_boost_model.joblib")
++    import joblib
++
++    from modules.feature_engineering import FEATURE_COLS
++    from modules.model_training import prepare_features, train_classifier
++    from pipelines.settings import LOOKAHEAD, MODEL_PATH, TEST_SIZE, load_features
++
++    df = load_features()
++    X, y = prepare_features(df, FEATURE_COLS, lookahead=LOOKAHEAD)
++    model, auc = train_classifier(X, y, test_size=TEST_SIZE)
++
++    # Record the last timestamp the model could have learned from. Labels look
++    # LOOKAHEAD bars ahead, so those bars count as seen too.
++    n_test = -(-len(X) * TEST_SIZE // 1)
++    last_seen = df.index[int(len(X) - n_test) - 1 + LOOKAHEAD]
++
++    os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
++    joblib.dump({"model": model, "last_seen": last_seen}, MODEL_PATH)
++    print(f"Test ROC AUC: {auc:.4f} (0.50 is a coin flip)")
++    print(f"Model has seen data through: {last_seen}")
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tests/test_backtest_smoke.py b/tests/test_backtest_smoke.py
+index bdadaf6..a56185c 100644
+--- a/tests/test_backtest_smoke.py
++++ b/tests/test_backtest_smoke.py
+@@ -16,7 +16,7 @@ def test_backtest_runs_with_dummy_model():
+ 
+     # Build a minimal OHLCV DataFrame (>= 50 rows for indicators used internally)
+     n = 80
+-    idx = pd.date_range("2023-01-01", periods=n, freq="H")
++    idx = pd.date_range("2023-01-01", periods=n, freq="h")
+     close = 100 + np.linspace(0, 2, n) + 0.5 * np.sin(np.linspace(0, 6.28, n))
+     df = pd.DataFrame(
+         {
+diff --git a/tests/test_pipeline_correctness.py b/tests/test_pipeline_correctness.py
+new file mode 100644
+index 0000000..3a0ff39
+--- /dev/null
++++ b/tests/test_pipeline_correctness.py
+@@ -0,0 +1,87 @@
++"""Regression tests for bugs the original suite did not catch. No network needed."""
++import numpy as np
++import pandas as pd
++import pytest
++
++pytest.importorskip("backtrader")
++
++import modules.data_ingestion as ingestion
++from modules.backtesting_workflow import backtest_report
++from modules.feature_engineering import FEATURE_COLS, add_indicators
++
++
++def fake_download(ticker, start=None, end=None, **_):
++    """Mimic yfinance: (Price, Ticker) columns, business-hour bars."""
++    rng = np.random.default_rng(0)
++    idx = pd.date_range(end="2026-06-30", periods=3000, freq="h")
++    close = 150 * np.exp(np.cumsum(rng.normal(0, 0.004, len(idx))))
++    df = pd.DataFrame(
++        {"Close": close, "High": close * 1.002, "Low": close * 0.998, "Open": close,
++         "Volume": rng.integers(1_000_000, 5_000_000, len(idx))},
++        index=idx,
++    )
++    df.columns = pd.MultiIndex.from_product([df.columns, [ticker]], names=["Price", "Ticker"])
++    return df
++
++
++@pytest.fixture
++def offline(monkeypatch, tmp_path):
++    monkeypatch.setattr(ingestion.yf, "download", fake_download)
++    monkeypatch.chdir(tmp_path)
++    monkeypatch.setattr("sys.argv", ["prog"])
++
++
++def test_multiindex_columns_keep_price_names(offline):
++    df = ingestion.download_data(["AAPL"], "2026-01-01", "2026-06-30")["AAPL"]
++    assert set(df.columns) == {"Open", "High", "Low", "Close", "Volume"}
++
++
++def test_backtest_scores_the_training_features(offline):
++    df = add_indicators(ingestion.download_data(["AAPL"], "a", "b")["AAPL"])
++
++    class Recorder:
++        def predict_proba(self, X):
++            self.X = X
++            return np.full((len(X), 2), 0.5)
++
++    model = Recorder()
++    report = backtest_report(model, df)
++    np.testing.assert_allclose(model.X, df[list(FEATURE_COLS)].to_numpy())
++    assert report["entries"] == 0
++    assert report["final_value"] == 100_000.0
++
++
++def test_long_only_signal_tracks_the_asset(offline):
++    df = add_indicators(ingestion.download_data(["AAPL"], "a", "b")["AAPL"])
++
++    class AlwaysLong:
++        def predict_proba(self, X):
++            return np.tile([0.0, 1.0], (len(X), 1))
++
++    report = backtest_report(AlwaysLong(), df, commission=0.0)
++    assert report["entries"] > 0
++    assert abs(report["strategy_return"]) > 0.001  # one share of $100k would barely move
++
++
++def test_train_then_backtest_uses_only_unseen_bars(offline, capsys):
++    import joblib
++
++    from pipelines import backtest_pipeline, train_pipeline
++    from pipelines.settings import LOOKAHEAD, MODEL_PATH, TEST_SIZE, load_features
++
++    train_pipeline.main()
++    backtest_pipeline.main()
++    assert "Buy-and-hold return" in capsys.readouterr().out
++
++    df = load_features()
++    n = len(df) - LOOKAHEAD
++    n_train = n - int(np.ceil(n * TEST_SIZE))
++    assert joblib.load(MODEL_PATH)["last_seen"] == df.index[n_train - 1 + LOOKAHEAD]
++
++
++def test_empty_download_gives_clear_error(offline, monkeypatch):
++    from pipelines.settings import load_features
++
++    monkeypatch.setattr(ingestion.yf, "download", lambda *a, **k: pd.DataFrame())
++    with pytest.raises(SystemExit, match="No 1h data"):
++        load_features()
