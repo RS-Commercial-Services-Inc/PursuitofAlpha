@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the software and identify the Git commit and data snapshot used."
+title: "Pursuit of Alpha: Walk-forward evaluation of an hourly equity classifier"
+type: software
+authors:
+  - family-names: Scarborough
+    given-names: Ryan
+repository-code: "https://github.com/lionatzion/PursuitofAlpha"
+license: Apache-2.0
+abstract: >-
+  A Python research pipeline for evaluating a gradient boosting classifier on
+  hourly AAPL prices. It reports out-of-sample ROC AUC, returns and drawdowns
+  across expanding windows alongside a cost-matched buy-and-hold benchmark.
+keywords:
+  - time series
+  - walk-forward validation
+  - backtesting
+  - gradient boosting

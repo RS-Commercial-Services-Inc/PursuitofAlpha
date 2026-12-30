@@ -1,0 +1,3 @@
+# Optional, only for modules.sentiment_analysis with a separately supplied model.
+transformers
+torch

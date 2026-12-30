@@ -1,52 +1,91 @@
-"""
-data_ingestion.py
-Robust helpers to download market data (Yahoo Finance) with basic validation.
-"""
-from __future__ import annotations
-from typing import Dict, Iterable, Literal
-import datetime as dt
+"""Single-ticker Yahoo downloads and checks shared with snapshot replay."""
 
+from __future__ import annotations
+
+import datetime as dt
+from typing import Iterable
+
+import numpy as np
 import pandas as pd
 import yfinance as yf
 
+OHLCV = ["Open", "High", "Low", "Close", "Volume"]
 
-def _to_datestr(d: str | dt.date | dt.datetime) -> str:
-    if isinstance(d, str):
-        return d
-    if isinstance(d, dt.datetime):
-        return d.strftime("%Y-%m-%d")
-    return d.strftime("%Y-%m-%d")
+
+def _normalize_columns(df: pd.DataFrame, ticker: str) -> pd.DataFrame:
+    """Select one symbol in either yfinance MultiIndex layout, or accept flat fields."""
+    if isinstance(df.columns, pd.MultiIndex):
+        levels = [
+            i
+            for i in range(df.columns.nlevels)
+            if set(OHLCV).issubset(df.columns.get_level_values(i))
+        ]
+        if len(levels) != 1 or df.columns.nlevels != 2:
+            raise ValueError(f"{ticker}: ambiguous Yahoo columns")
+        try:
+            df = df.xs(ticker.upper(), axis=1, level=1 - levels[0])
+        except KeyError as exc:
+            raise ValueError(f"{ticker}: symbol missing in Yahoo response") from exc
+    if not df.columns.is_unique or not set(OHLCV).issubset(df.columns):
+        raise ValueError(f"{ticker}: expected unique OHLCV fields")
+    return df
+
+
+def validate_bars(df: pd.DataFrame) -> None:
+    """Reject malformed rows instead of silently compressing a prediction horizon."""
+    if not isinstance(df.index, pd.DatetimeIndex):
+        raise ValueError("DataFrame must be indexed by DatetimeIndex")
+    if (
+        df.empty
+        or df.index.hasnans
+        or not df.index.is_monotonic_increasing
+        or not df.index.is_unique
+    ):
+        raise ValueError("Expected nonempty, strictly increasing timestamps")
+    if not df.columns.is_unique or not set(OHLCV).issubset(df.columns):
+        raise ValueError("Expected unique OHLCV fields")
+    prices = df[["Open", "Close"]]
+    if (
+        not np.isfinite(df[OHLCV].to_numpy(dtype=float)).all()
+        or (df["Low"] <= 0).any()
+        or (df["Volume"] < 0).any()
+        or (df["High"] < prices.max(axis=1)).any()
+        or (df["Low"] > prices.min(axis=1)).any()
+    ):
+        raise ValueError("Invalid OHLCV values")
 
 
 def download_data(
     tickers: Iterable[str],
-    start: str | dt.date | dt.datetime,
-    end: str | dt.date | dt.datetime,
-    interval: Literal["1m","2m","5m","15m","30m","1h","90m","1d","1wk","1mo"] = "1h",
+    start: str | dt.date,
+    end: str | dt.date,
+    interval: str = "1h",
     auto_adjust: bool = True,
-) -> Dict[str, pd.DataFrame]:
-    """
-    Download OHLCV data for given tickers using yfinance.
-
-    Notes
-    - Intraday data (<=1h) is limited to ~730 days by Yahoo; validate your date range.
-    - Returns dict[ticker] -> DataFrame with columns: Open, High, Low, Close, Adj Close, Volume
-    """
-    s = _to_datestr(start)
-    e = _to_datestr(end)
-    out: Dict[str, pd.DataFrame] = {}
-
-    for t in tickers:
-        df = yf.download(
-            t, start=s, end=e, interval=interval, progress=False, auto_adjust=auto_adjust
+) -> dict[str, pd.DataFrame]:
+    """Request [start, end) one ticker at a time. Omit genuinely empty responses."""
+    start, end = (v if isinstance(v, str) else v.strftime("%Y-%m-%d") for v in (start, end))
+    result = {}
+    for ticker in tickers:
+        frame = yf.download(
+            ticker,
+            start=start,
+            end=end,
+            interval=interval,
+            progress=False,
+            threads=False,
+            auto_adjust=auto_adjust,
+            actions=True,
+            timeout=20,
         )
-        # Normalize columns if MultiIndex arrives
-        if isinstance(df.columns, pd.MultiIndex):
-            df.columns = [c[-1] for c in df.columns]
-        df = df.dropna(how="any")
-        if not df.empty:
-            if not isinstance(df.index, pd.DatetimeIndex):
-                df.index = pd.to_datetime(df.index)
-            df.index.name = "Datetime"
-            out[t] = df
-    return out
+        if frame is None or frame.empty:
+            continue
+        frame = _normalize_columns(frame, ticker)
+        if not auto_adjust and "Stock Splits" in frame and frame["Stock Splits"].ne(0).any():
+            raise ValueError(f"{ticker}: split in sample, review price and share conventions")
+        bars = frame[OHLCV].copy()
+        bars.index = pd.to_datetime(bars.index)
+        bars.index.name = "Datetime"
+        bars.columns.name = None
+        validate_bars(bars)
+        result[ticker] = bars
+    return result

@@ -1,33 +1,27 @@
-"""
-model_evaluation.py
-Reusable model evaluation helpers.
-"""
-from __future__ import annotations
+"""Binary classification diagnostics for one evaluation window."""
+
 import numpy as np
-from typing import Dict
 from sklearn.metrics import (
     accuracy_score,
+    confusion_matrix,
+    f1_score,
     precision_score,
     recall_score,
-    f1_score,
-    roc_auc_score,
-    confusion_matrix,
 )
 
+from .model_training import auc_score
 
-def evaluate_model(model, X: np.ndarray, y: np.ndarray) -> Dict[str, float]:
-    y_pred = model.predict(X)
-    y_proba = model.predict_proba(X)[:, 1]
 
-    cm = confusion_matrix(y, y_pred)
-    tn, fp, fn, tp = cm.ravel()
-
+def evaluate_model(model, X: np.ndarray, y: np.ndarray) -> dict[str, float | None]:
+    """Preserve both confusion matrix axes even on single-class windows."""
+    predicted = model.predict(X)
+    tn, fp, fn, tp = confusion_matrix(y, predicted, labels=[0, 1]).ravel()
     return {
-        "accuracy": float(accuracy_score(y, y_pred)),
-        "precision": float(precision_score(y, y_pred)),
-        "recall": float(recall_score(y, y_pred)),
-        "f1_score": float(f1_score(y, y_pred)),
-        "roc_auc": float(roc_auc_score(y, y_proba)),
+        "accuracy": float(accuracy_score(y, predicted)),
+        "precision": float(precision_score(y, predicted, zero_division=0)),
+        "recall": float(recall_score(y, predicted, zero_division=0)),
+        "f1_score": float(f1_score(y, predicted, zero_division=0)),
+        "roc_auc": auc_score(y, model.predict_proba(X)[:, 1]),
         "tn": int(tn),
         "fp": int(fp),
         "fn": int(fn),

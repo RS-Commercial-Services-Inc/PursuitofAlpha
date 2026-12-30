@@ -7,6 +7,8 @@ from __future__ import annotations
 import pandas as pd
 from ta import momentum
 
+FEATURE_COLS = ("sma_10", "sma_30", "rsi_14", "z_score_50")
+
 
 def create_volume_bars(df: pd.DataFrame, vol_target: float = 1e6) -> pd.DataFrame:
     """
