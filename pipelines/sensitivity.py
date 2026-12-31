@@ -15,7 +15,9 @@ from modules.sensitivity import (
     replay,
     scenarios,
 )
+from pipelines.audit import aggregate
 from pipelines.backtest_pipeline import load_run
+from pipelines.reports import record_run
 from pipelines.settings import METRICS
 
 
@@ -54,6 +56,7 @@ def main():
         panels.append(frame)
     pd.concat(panels).to_csv(METRICS / "private_per_bar.csv", index=False)
     print("Snapshot:", bundle["sha256"], flush=True)
+    save_rows(target / "aggregates.csv", map(aggregate, base))
     save_rows(target / "intervals.csv", intervals(base))
     timing = []
     for offset in range(4):
@@ -63,6 +66,12 @@ def main():
     save_rows(target / "starts.csv", timing)
     costs = list(scenarios(windows))
     save_rows(target / "costs.csv", costs)
+    record_run(
+        target,
+        bundle["sha256"],
+        bundle["model"],
+        reports=("aggregates.csv", "intervals.csv", "starts.csv", "costs.csv"),
+    )
     print("bps | fixed | passive | chained folds | passive | difference")
     for row in costs:
         if row["window"] == "folds_1_5":

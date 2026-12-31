@@ -144,6 +144,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Compare without writing")
     args = parser.parse_args()
+    from pipelines.audit import verify_aggregates
+
     reference = summary_bytes(REFERENCE)
     target = ROOT / "results.csv"
     if args.check:
@@ -151,6 +153,7 @@ def main():
             raise SystemExit("results.csv differs from the six recorded evaluations")
     else:
         target.write_bytes(reference)
+    verify_aggregates(REFERENCE, target)
     print(
         "results.csv: 6 windows, 22 fields, SHA-256",
         hashlib.sha256(reference).hexdigest(),
