@@ -7,7 +7,8 @@ import joblib
 import pandas as pd
 
 from modules.backtesting_workflow import backtest_report
-from pipelines.settings import METRICS, MODEL_PATH, load_features
+from modules.split_ties import POLICY
+from pipelines.settings import METRICS, MODEL_PATH, SNAPSHOTS, load_features
 
 
 def load_run():
@@ -17,6 +18,10 @@ def load_run():
     bundle = joblib.load(MODEL_PATH)
     if not isinstance(bundle, dict) or "snapshot" not in bundle:
         raise SystemExit("Incompatible model. Run make train again.")
+    if getattr(bundle.get("model"), "split_policy_", None) != POLICY:
+        raise SystemExit(
+            "This model predates the current split policy. Refit with make train."
+        )
     data, source = load_features(snapshot=Path(bundle["snapshot"]))
     if source["sha256"] != bundle["sha256"]:
         raise ValueError("Model and snapshot do not match")
@@ -41,6 +46,8 @@ def backtest(bundle, data):
     unseen = test_window(bundle, data)
     report = backtest_report(bundle["model"], unseen)
     info = {k: v for k, v in bundle.items() if k != "model"}
+    # Record the logical snapshot key, never a machine-specific absolute path.
+    info["snapshot"] = (SNAPSHOTS / Path(bundle["snapshot"]).name).as_posix()
     METRICS.mkdir(exist_ok=True)
     pd.DataFrame([{**info, **report}]).to_csv(METRICS / "holdout.csv", index=False)
     print(f"Test: {unseen.index[0]} to {unseen.index[-1]} ({len(unseen)} bars)")

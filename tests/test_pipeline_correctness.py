@@ -142,7 +142,7 @@ def test_full_downloads_once_and_replay_is_identical(offline, monkeypatch):
     reports = {p: p.read_bytes() for p in Path("metrics").glob("*.csv")}
     assert set(x.name for x in reports) == {"holdout.csv", "walk_forward.csv", "results.csv"}
     snapshot = next(Path("data/snapshots").glob("*.csv"))
-    monkeypatch.setattr("sys.argv", ["prog", "--snapshot", str(snapshot)])
+    monkeypatch.setattr("sys.argv", ["prog", "--snapshot", str(snapshot.resolve())])
     full_pipeline.main()
     assert len(offline) == 1
     assert all(p.read_bytes() == content for p, content in reports.items())
@@ -202,3 +202,11 @@ def test_two_transfer_tickers_share_real_yfinance_sqlite(offline, monkeypatch):
     assert calls == ["MSFT", "GOOG"]
     assert pd.read_csv("metrics/evaluation_metrics.csv").ticker.tolist() == ["AAPL", *calls]
     assert Path(ingestion._yahoo_cache().name).is_dir()
+
+
+def test_refuse_bundles_fitted_before_split_policy(offline):
+    bundle, _ = train_pipeline.train(END)
+    del bundle["model"].split_policy_
+    joblib.dump(bundle, MODEL_PATH)
+    with pytest.raises(SystemExit, match="split policy"):
+        backtest_pipeline.load_run()

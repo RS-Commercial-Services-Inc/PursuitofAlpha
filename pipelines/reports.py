@@ -20,7 +20,8 @@ from modules.feature_engineering import FEATURE_COLS
 from modules.model_training import LOOKAHEAD
 
 ROOT = Path(__file__).resolve().parents[1]
-REFERENCE = ROOT / "reports/2026-12-30"
+LEGACY = ROOT / "reports/2026-12-30"
+REFERENCE = ROOT / "reports/2026-12-31"
 FIELDS = (
     "window train_start last_fit_feature last_seen train_labels test_start test_end "
     "test_bars test_labels auc constant_auc final_value strategy_return buy_hold_return "
@@ -141,20 +142,53 @@ def record_run(
     )
 
 
+def check_replay(directory: Path):
+    """Match the actual run to every published table, without rounding any values."""
+    for subdir in ("", "sensitivity"):
+        baseline = REFERENCE / subdir
+        local = directory / subdir
+        expected = json.loads((baseline / "run.json").read_text())
+        observed = json.loads((local / "run.json").read_text())
+        for key in (
+            "snapshot_sha256",
+            "model",
+            "execution",
+            "features",
+            "split_policy",
+        ):
+            if expected[key] != observed.get(key):
+                raise ValueError(f"Replay differs in {key} for {local}")
+        for name, digest in expected["reports"].items():
+            actual = hashlib.sha256((local / name).read_bytes()).hexdigest()
+            if actual != digest or observed["reports"].get(name) != digest:
+                raise ValueError(f"Replay differs in {local / name}")
+            print(f"Matched {local / name}  {digest}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Compare without writing")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--check", action="store_true", help="Compare without writing")
+    group.add_argument(
+        "--check-replay",
+        action="store_true",
+        help="Compare a fresh study and sensitivity run with all seven reference CSVs",
+    )
     args = parser.parse_args()
     from pipelines.audit import verify_aggregates
 
     reference = summary_bytes(REFERENCE)
     target = ROOT / "results.csv"
-    if args.check:
+    if args.check or args.check_replay:
         if reference != target.read_bytes():
             raise SystemExit("results.csv differs from the six recorded evaluations")
     else:
         target.write_bytes(reference)
     verify_aggregates(REFERENCE, target)
+    if args.check_replay:
+        from pipelines.settings import METRICS
+
+        check_replay(METRICS)
     print(
         "results.csv: 6 windows, 22 fields, SHA-256",
         hashlib.sha256(reference).hexdigest(),

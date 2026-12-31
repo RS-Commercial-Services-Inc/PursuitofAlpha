@@ -1,0 +1,67 @@
+{
+  "source_commit": "881a6918c98322b1e3fd9be09dd33bf43cdccc30",
+  "snapshot_sha256": "d4b7fa5efcad469b0e228f39e35120fa0c61eabc78fef2d5221df54bcf281d09",
+  "exact_csv_sha256": {
+    "holdout.csv": "0963aa212c8b7f74cfa4cc0247bae889dead98b7cfac7b11e3435606b284df15",
+    "results.csv": "83afd72746eecc79a3e7c30bd49dac338e220a1275aecfd3a8ab928425235dde",
+    "walk_forward.csv": "d760117ef231a3d1f84ea92ba9a8f66f72b7437b338bf3a3a8dd5faa7444e3ee",
+    "sensitivity/aggregates.csv": "2903a17bdc69556a37d3b8d1cc4b3df229fc9a3bb967699a4baea401eff1b451",
+    "sensitivity/costs.csv": "59b2b7b96ad98427df17d8c9eb151ecb19984ef63ab97f37ff1cb7ba411b1dc0",
+    "sensitivity/intervals.csv": "a224399670ba2cdd8660a602ff77379817f2dd6f34422f8cedfeb7c8dc361dcb",
+    "sensitivity/starts.csv": "5c8791845a8cc1d659e7356e04724e0768cb8a642ba92b29cc587fe751ecc304"
+  },
+  "independent_download_checks": {
+    "macos_arm64": "https://github.com/lionatzion/PursuitofAlpha/actions/runs/52906753060/job/163795061261",
+    "linux_x86_64": "https://github.com/lionatzion/PursuitofAlpha/actions/runs/52906753060/job/163795059456"
+  },
+  "local_replays": {
+    "mac": {
+      "platform": "Darwin",
+      "machine": "arm64",
+      "python": "3.12.13",
+      "runtime": "native"
+    },
+    "linux": {
+      "platform": "Linux",
+      "machine": "aarch64",
+      "python": "3.12.16",
+      "runtime": "container"
+    },
+    "amd64": {
+      "platform": "Linux",
+      "machine": "x86_64",
+      "python": "3.12.13",
+      "runtime": "emulated container"
+    }
+  },
+  "observations_including_overlapping_windows": 2382,
+  "local_pairwise_comparisons": [
+    {
+      "platforms": [
+        "mac",
+        "linux"
+      ],
+      "max_absolute_probability_difference": 2.220446049250313e-16,
+      "different_signals": 0,
+      "different_equity_rows": 0
+    },
+    {
+      "platforms": [
+        "mac",
+        "amd64"
+      ],
+      "max_absolute_probability_difference": 2.220446049250313e-16,
+      "different_signals": 0,
+      "different_equity_rows": 0
+    },
+    {
+      "platforms": [
+        "linux",
+        "amd64"
+      ],
+      "max_absolute_probability_difference": 0,
+      "different_signals": 0,
+      "different_equity_rows": 0
+    }
+  ]
+}

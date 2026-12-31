@@ -36,6 +36,24 @@ jobs:
           BACKTEST_SKIP: "1"
         run: make verify
 
+  macos-replay:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Python 3.12.13
+        run: |
+          python3 -m venv "$RUNNER_TEMP/bootstrap"
+          "$RUNNER_TEMP/bootstrap/bin/python" -m pip install -q uv
+          "$RUNNER_TEMP/bootstrap/bin/uv" venv --python 3.12.13 --seed "$RUNNER_TEMP/study"
+          echo "$RUNNER_TEMP/study/bin" >> "$GITHUB_PATH"
+      - run: python -m pip install -q -r requirements-dev.txt
+      - name: Verify the same synthetic reports and study checks as Linux
+        run: make verify
+
   docker-build:
     runs-on: ubuntu-latest
     timeout-minutes: 20

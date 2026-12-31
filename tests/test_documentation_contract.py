@@ -41,7 +41,7 @@ def test_dated_results_agree_with_readme_and_citation():
     citation = yaml.safe_load((root / "CITATION.cff").read_text())
     assert citation["repository-code"] == "https://github.com/lionatzion/PursuitofAlpha"
     assert citation["authors"]
-    results = root / "reports" / "2026-12-30"
+    results = root / "reports" / "2026-12-31"
     with (results / "holdout.csv").open() as f:
         holdout = next(csv.DictReader(f))
     with (results / "walk_forward.csv").open() as f:
@@ -97,7 +97,7 @@ def test_method_claims_match_diagnostics():
 
     root = Path(__file__).resolve().parents[1]
     readme = (root / "README.md").read_text()
-    reports = root / "reports/2026-12-30/sensitivity"
+    reports = root / "reports/2026-12-31/sensitivity"
     with (reports / "intervals.csv").open() as f:
         for r in csv.DictReader(f):
             if r["window"] in ("holdout", "folds_4_5") and r["metric"] in (

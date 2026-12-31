@@ -20,7 +20,7 @@ from modules.sensitivity import (
     sampled_auc,
 )
 from pipelines.audit import aggregate, verify_aggregates
-from pipelines.reports import REFERENCE, ROOT, read_rows
+from pipelines.reports import LEGACY, REFERENCE, ROOT, read_rows
 from synthetic_backtest import BacktestParameters, generate_price_series
 
 D = REFERENCE / "sensitivity"
@@ -28,24 +28,42 @@ D = REFERENCE / "sensitivity"
 
 def test_aggregate_reconstruction_and_provenance():
     verify_aggregates(REFERENCE, ROOT / "results.csv")
-    for directory in [REFERENCE, D, REFERENCE.parent / "forward-v2"]:
+    for directory in [
+        LEGACY,
+        LEGACY / "sensitivity",
+        REFERENCE,
+        D,
+        REFERENCE.parent / "forward-v2",
+    ]:
         run = json.loads((directory / "run.json").read_text())
         assert run["dirty"] is False and len(run["commit"]) == 40
         assert run["snapshot_sha256"] == read_rows(ROOT / "results.csv")[0]["sha256"]
         assert run["model"]["n_estimators"] == 200
         for name, expected in run["reports"].items():
-            path = (ROOT if name == "results.csv" else directory) / name
+            path = (
+                ROOT if name == "results.csv" and directory == REFERENCE else directory
+            ) / name
             assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
 
 
-def test_published_cost_crossing_and_delay_grid():
-    table = read_rows(ROOT / "results.csv")
-    rows = read_rows(D / "costs.csv")
+@pytest.mark.parametrize(
+    "reference,bracket,fixed_sign,reset_sign",
+    [
+        (LEGACY, [2.97, 2.98], -1, [1, 1, 1, 1]),
+        (REFERENCE, [0.71, 0.72], 1, [-1, -1, 1, -1]),
+    ],
+)
+def test_published_cost_crossing_and_delay_grid(
+    reference, bracket, fixed_sign, reset_sign
+):
+    current = reference / "sensitivity"
+    table = read_rows((ROOT if reference == REFERENCE else reference) / "results.csv")
+    rows = read_rows(current / "costs.csv")
     costs = {(float(r["bps_per_side"]), r["window"]): r for r in rows}
     brackets = [
         r for r in rows if r["bracket"] == "True" and r["window"] == "folds_1_5"
     ]
-    assert [float(r["bps_per_side"]) for r in brackets] == [2.97, 2.98]
+    assert [float(r["bps_per_side"]) for r in brackets] == bracket
     for r in brackets:
         bps = float(r["bps_per_side"])
 
@@ -56,10 +74,11 @@ def test_published_cost_crossing_and_delay_grid():
 
         gap = compounded("strategy_return") - compounded("buy_hold_return")
         assert gap == pytest.approx(float(r["excess_return"]))
-        assert (gap > 0) == (bps == 2.97)
-    assert float(costs[0, "holdout"]["excess_return"]) < 0
+        assert (gap > 0) == (bps == bracket[0])
+    assert np.sign(float(costs[0, "holdout"]["excess_return"])) == fixed_sign
     offsets = {
-        (int(r["delay_bars"]), r["window"]): r for r in read_rows(D / "starts.csv")
+        (int(r["delay_bars"]), r["window"]): r
+        for r in read_rows(current / "starts.csv")
     }
     assert len(offsets) == 32
     for r in table:
@@ -76,8 +95,10 @@ def test_published_cost_crossing_and_delay_grid():
                     float(r[metric]), abs=1e-12
                 )
     for i in range(4):
-        assert float(offsets[i, "holdout"]["strategy_return"]) < 0
-        assert float(offsets[i, "folds_4_5"]["strategy_return"]) > 0
+        assert np.sign(float(offsets[i, "holdout"]["strategy_return"])) == fixed_sign
+        assert (
+            np.sign(float(offsets[i, "folds_4_5"]["strategy_return"])) == reset_sign[i]
+        )
 
 
 def test_crossing_requires_observed_reversal():
