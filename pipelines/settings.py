@@ -6,13 +6,11 @@ import argparse
 import hashlib
 import io
 import re
-import tempfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
-import yfinance as yf
 
 from modules.data_ingestion import OHLCV, download_data, validate_bars
 from modules.feature_engineering import add_indicators
@@ -41,12 +39,10 @@ def download_bars(ticker: str, end: date) -> pd.DataFrame:
     if end > datetime.now(EXCHANGE).date():
         raise ValueError("End date must exclude the current session")
     start = end - timedelta(days=LOOKBACK_DAYS)
-    with tempfile.TemporaryDirectory() as cache:
-        yf.set_tz_cache_location(cache)
-        prices = download_data([ticker], start, end, interval=INTERVAL, auto_adjust=False)
+    prices = download_data([ticker], start, end, interval=INTERVAL, auto_adjust=False)
     if ticker not in prices:
         raise SystemExit(
-            f"No {INTERVAL} data for {ticker} in [{start}, {end}). Check Yahoo limits."
+            f"No {INTERVAL} data for {ticker} in [{start}, {end}). Check connectivity, the reported provider error and hourly retention."
         )
     bars = prices[ticker]
     if bars.index.tz is None:
@@ -70,6 +66,11 @@ def read_snapshot(path: Path) -> tuple[pd.DataFrame, date, str]:
     if not match:
         raise ValueError("Expected an AAPL hourly snapshot produced by this pipeline")
     end = date.fromisoformat(match[1])
+    if not path.is_file():
+        raise SystemExit(
+            f"Snapshot not found: {path}. Raw Yahoo prices are not bundled. "
+            "Supply your saved CSV or run make full for a new rolling sample."
+        )
     raw = path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     if digest != match[2]:

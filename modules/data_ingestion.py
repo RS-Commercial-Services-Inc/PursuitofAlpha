@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import datetime as dt
+import tempfile
+from functools import lru_cache
 from typing import Iterable
 
 import numpy as np
@@ -10,6 +12,14 @@ import pandas as pd
 import yfinance as yf
 
 OHLCV = ["Open", "High", "Low", "Close", "Volume"]
+
+
+@lru_cache(maxsize=1)
+def _yahoo_cache():
+    """Keep the one process-wide yfinance SQLite directory until process exit."""
+    directory = tempfile.TemporaryDirectory(prefix="pursuit-yfinance-")
+    yf.set_tz_cache_location(directory.name)
+    return directory
 
 
 def _normalize_columns(df: pd.DataFrame, ticker: str) -> pd.DataFrame:
@@ -64,6 +74,7 @@ def download_data(
 ) -> dict[str, pd.DataFrame]:
     """Request [start, end) one ticker at a time. Omit genuinely empty responses."""
     start, end = (v if isinstance(v, str) else v.strftime("%Y-%m-%d") for v in (start, end))
+    _yahoo_cache()
     result = {}
     for ticker in tickers:
         frame = yf.download(

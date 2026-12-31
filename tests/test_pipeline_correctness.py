@@ -140,7 +140,7 @@ def test_full_downloads_once_and_replay_is_identical(offline, monkeypatch):
     monkeypatch.setattr("sys.argv", ["prog", "--end", str(END)])
     full_pipeline.main()
     reports = {p: p.read_bytes() for p in Path("metrics").glob("*.csv")}
-    assert len(reports) == 2
+    assert set(x.name for x in reports) == {"holdout.csv", "walk_forward.csv", "results.csv"}
     snapshot = next(Path("data/snapshots").glob("*.csv"))
     monkeypatch.setattr("sys.argv", ["prog", "--snapshot", str(snapshot)])
     full_pipeline.main()
@@ -171,3 +171,34 @@ def test_future_end_rejected_before_download(offline):
     with pytest.raises(ValueError, match="exclude the current session"):
         load_features(end=date.max)
     assert offline == []
+
+
+def test_missing_snapshot_is_actionable_and_never_downloads(offline):
+    missing = Path("AAPL-1h-2026-12-30-" + "a" * 64 + ".csv")
+    with pytest.raises(SystemExit, match="Snapshot not found.*make full"):
+        load_features(snapshot=missing)
+    assert not offline
+
+
+def test_two_transfer_tickers_share_real_yfinance_sqlite(offline, monkeypatch):
+    """Exercise real yfinance store and lookup, mocking only provider prices."""
+    from yfinance.cache import get_tz_cache
+
+    train_pipeline.train(end=END)
+    calls = []
+
+    def cached_download(ticker, **kwargs):
+        cache = get_tz_cache()
+        if ticker == "GOOG":
+            assert cache.lookup("MSFT") == "America/New_York"
+        cache.store(ticker, "America/New_York")
+        assert cache.lookup(ticker) == "America/New_York"
+        calls.append(ticker)
+        return fake_download(ticker, **kwargs)
+
+    monkeypatch.setattr(ingestion.yf, "download", cached_download)
+    monkeypatch.setattr("sys.argv", ["prog", "--also", "MSFT", "GOOG"])
+    evaluate_model.main()
+    assert calls == ["MSFT", "GOOG"]
+    assert pd.read_csv("metrics/evaluation_metrics.csv").ticker.tolist() == ["AAPL", *calls]
+    assert Path(ingestion._yahoo_cache().name).is_dir()
