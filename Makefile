@@ -1,7 +1,7 @@
 PYTHON ?= python
 SCAFFOLD_ROOT ?= /tmp/pursuitofalpha-scaffold
 
-.PHONY: backtest entrypoints full scaffold scaffold-contract test train verify walk-forward evaluate
+.PHONY: tables check-results sensitivity backtest entrypoints full scaffold scaffold-contract test train verify walk-forward evaluate
 
 train:
 	$(PYTHON) -m pipelines.train_pipeline
@@ -21,7 +21,19 @@ evaluate:
 scaffold:
 	$(PYTHON) project_scaffold.py --root "$(SCAFFOLD_ROOT)"
 
+sensitivity:
+	$(PYTHON) -m pipelines.sensitivity
+
+tables:
+	$(PYTHON) -m pipelines.reports
+
+check-results:
+	$(PYTHON) -m pipelines.reports --check
+
 entrypoints:
+	$(PYTHON) -m pipelines.reports --help >/dev/null
+	$(PYTHON) -m pipelines.sensitivity --help >/dev/null
+	$(PYTHON) -m pipelines.forward_v2 --help >/dev/null
 	$(PYTHON) main.py --help >/dev/null
 	$(PYTHON) -m pipelines.train_pipeline --help >/dev/null
 	$(PYTHON) -m pipelines.backtest_pipeline --help >/dev/null
@@ -36,4 +48,4 @@ scaffold-contract:
 test:
 	$(PYTHON) -m pytest
 
-verify: entrypoints scaffold-contract test
+verify: check-results entrypoints scaffold-contract test

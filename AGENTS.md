@@ -1,48 +1,16 @@
-# Repository Guidelines
+# Contributing to Pursuit of Alpha
 
-## Project Structure & Module Organization
-- `modules/` — core logic: data ingestion, feature engineering, model training,
-  evaluation helpers, and the Backtrader strategy wrapper.
-- `pipelines/` — runnable scripts (`train_pipeline.py`, `backtest_pipeline.py`,
-  `evaluate_model.py`, `full_pipeline.py`).
-- `tests/` — pytest suite (fast unit tests by default, `slow` mark for
-  backtesting smoke test).
-- `notebooks/` — exploratory work; keep saved outputs trimmed.
-- `models/` — persisted artifacts (`models/gradient_boost_model.joblib`, HF
-  placeholders).
-- `data/` — raw/processed/altdata directories referenced in `config.yaml`.
+Work from the repository root with Python 3.12. Install the locked development environment with `python -m pip install -r requirements-dev.txt`. Put reusable calculations in `modules/`, command entry points in `pipelines/` and deterministic tests in `tests/`. Keep the two root notebooks offline. The historical material under `archive/` is inactive.
 
-## Build, Test, and Development Commands
-- Create env: `python -m venv .venv && source .venv/bin/activate`
-- Install: `pip install -r requirements.txt`
-- Train (defaults: AAPL, ~2y intraday window): `python pipelines/train_pipeline.py`
-- Backtest recent data: `python pipelines/backtest_pipeline.py`
-- Evaluate multiple tickers / export metrics: `python pipelines/evaluate_model.py`
-- Docker (optional): `docker build -t pursuit-alpha .` then `docker compose up`
+## Checks and runs
 
-## Coding Style & Naming Conventions
-- Python 3.10+, PEP8, 4‑space indents, max line length ~100.
-- `snake_case` for modules/functions/vars; `CapWords` for classes.
-- Keep functions pure; isolate I/O in pipeline/CLI layers.
-- Docstrings for public functions; type hints encouraged.
-- Linters/formatters are not enforced; `ruff .` and `black .` are welcome.
+- Run `make verify` and `python -m pytest -m slow` before submitting. Include commands, output and remaining risks in the pull request.
+- Run `make full` for a fresh rolling study. For separate stages run `make train`, `make backtest`, `make walk-forward` and `make sensitivity` in order. Run `python -m pipelines.evaluate_model --also MSFT GOOG` for the separate transfer diagnostic.
+- Run `python -m pipelines.full_pipeline --snapshot "$SNAPSHOT"` only with an existing local input. Use `make check-results` for the published aggregates and `make tables` to regenerate the reader table from its dated sources.
+- The demonstration generator is independent. Use `make scaffold SCAFFOLD_ROOT=/path/to/empty-directory` only in a new directory.
 
-## Testing Guidelines
-- Framework: `pytest` (add to dev env if needed).
-- Place tests under `tests/`; name `test_<module>.py` and focus on deterministic units (feature calcs, label creation, strategy thresholds).
-- Run: `pytest -q`; add a smoke run snippet in PRs (e.g., `python pipelines/backtest_pipeline.py` output line).
+## Research and release rules
 
-## Commit & Pull Request Guidelines
-- History shows imperative messages (e.g., “Add”, “Fix”). Prefer Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `exp:` (experiments), `data:` (artifacts).
-- Scope examples: `feat(training): add ROC AUC report`, `fix(backtest): handle non‑DatetimeIndex`.
-- PRs must include: purpose, approach, commands run, sample outputs (paths like
-  `models/...`, `metrics/...`), and risks.
+Split before building labels. Keep execution and benchmark costs matched. Do not change thresholds or select parameters from observed test results. Use only dates after December 29, 2026 for the separate relative-price experiment. Keep credentials, patches, Yahoo bars, per-bar traces, trained models and local caches out of Git and release assets.
 
-## Security & Configuration Tips
-- Do not commit secrets or large datasets; use `.env` (see `.env_template`).
-- Update `config.yaml` or introduce environment-specific overrides when moving
-  between Colab, local dev, and Docker (avoid hard-coding `/content/...`).
-- Pin new deps in `requirements.txt`; note GPU needs for `torch/transformers` if applicable.
-- Network calls (e.g., `yfinance`, HF models) may fail in CI; guard with retries
-  or flags. Intraday Yahoo data is capped at ~730 days, so handle empty frames
-  defensively.
+Publish aggregate evidence with the input fingerprint, clean source revision, package versions and platform. Never replace a reference table with a rolling result. Run the release check before a manual Kaggle refresh, then verify the default public ZIP against the tagged export. No weekly import is necessary.
