@@ -23,6 +23,7 @@ class MLStrategy(bt.Strategy):
     params = dict(proba=None, target_pct=TARGET, passive=False)
 
     def __init__(self):
+        self.equity = []
         self.entries = 0
         self.rejected = 0
         self.zero_volume_fills = 0
@@ -36,12 +37,18 @@ class MLStrategy(bt.Strategy):
                 self.zero_volume_fills += 1
             if self.position:
                 self.entries += 1
-        elif order.status in (order.Margin, order.Rejected, order.Canceled, order.Expired):
+        elif order.status in (
+            order.Margin,
+            order.Rejected,
+            order.Canceled,
+            order.Expired,
+        ):
             if self.position:
                 raise RuntimeError("Exit order failed")
             self.rejected += 1
 
     def next(self):
+        self.equity.append(float(self.broker.getvalue()))
         i = len(self) - 1
         last = len(self.p.proba) - 1
         if self.position:
@@ -79,7 +86,14 @@ def _simulate(bars, proba, start_cash, commission, target_pct, passive):
         raise ValueError("Buy-and-hold entry did not fill")
     value = float(engine.broker.getvalue())
     drawdown = float(strategy.analyzers.drawdown.get_analysis().max.drawdown) / 100.0
-    return value, drawdown, strategy.entries, strategy.rejected, strategy.zero_volume_fills
+    return (
+        value,
+        drawdown,
+        strategy.entries,
+        strategy.rejected,
+        strategy.zero_volume_fills,
+        np.asarray(strategy.equity),
+    )
 
 
 def backtest_report(
@@ -102,10 +116,31 @@ def backtest_report(
     proba = np.asarray(model.predict_proba(X))[:, 1]
     if proba.shape != (len(df),) or not ((0 <= proba) & (proba <= 1)).all():
         raise ValueError("Expected one valid probability per bar")
+    return simulate_scores(df, proba, start_cash, commission, target_pct)[0]
+
+
+def simulate_scores(
+    df, proba, start_cash=START_CASH, commission=COMMISSION, target_pct=TARGET
+):
+    """Replay one fixed forecast vector at an explicit fee, returning both equity paths."""
+    validate_bars(df)
+    proba = np.asarray(proba, dtype=float)
+    if (
+        len(df) < HOLD + 2
+        or proba.shape != (len(df),)
+        or not ((0 <= proba) & (proba <= 1)).all()
+    ):
+        raise ValueError("Invalid probability path or insufficient bars")
+    if not 0 < target_pct <= 1 or start_cash <= 0 or not 0 <= commission < 1:
+        raise ValueError("Invalid cash, commission or target")
     args = (df[OHLCV], proba, start_cash, commission, target_pct)
-    value, drawdown, entries, rejected, zero_volume = _simulate(*args, passive=False)
-    passive, passive_drawdown, _, _, passive_zero_volume = _simulate(*args, passive=True)
-    return {
+    value, drawdown, entries, rejected, zero_volume, strategy_path = _simulate(
+        *args, passive=False
+    )
+    passive, passive_drawdown, _, _, passive_zero_volume, passive_path = _simulate(
+        *args, passive=True
+    )
+    report = {
         "final_value": value,
         "strategy_return": value / start_cash - 1,
         "max_drawdown": drawdown,
@@ -116,10 +151,14 @@ def backtest_report(
         "zero_volume_fills": zero_volume,
         "buy_hold_zero_volume_fills": passive_zero_volume,
     }
+    return report, strategy_path, passive_path
 
 
 def run_backtest(
-    model, df: pd.DataFrame, start_cash: float = START_CASH, commission: float = COMMISSION
+    model,
+    df: pd.DataFrame,
+    start_cash: float = START_CASH,
+    commission: float = COMMISSION,
 ) -> float:
     """Return the final portfolio value. See backtest_report for both accounts."""
     return backtest_report(model, df, start_cash, commission)["final_value"]

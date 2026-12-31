@@ -44,12 +44,16 @@ def fit_window(data: pd.DataFrame, split: int):
     return model, record
 
 
+def fold_ranges(n):
+    """Return the time boundaries shared by the primary and sensitivity runs."""
+    for fold in range(1, 6):
+        yield fold, n * (4 + fold) // 10, n * (5 + fold) // 10
+
+
 def walk_forward(data: pd.DataFrame) -> list[dict]:
     """Expand from half the sample, testing each remaining tenth exactly once."""
     rows = []
-    for fold in range(1, 6):
-        start = len(data) * (4 + fold) // 10
-        stop = len(data) * (5 + fold) // 10
+    for fold, start, stop in fold_ranges(len(data)):
         model, record = fit_window(data.iloc[:stop], start)
         report = backtest_report(model, data.iloc[start:stop])
         rows.append({"fold": fold, **record, **report})
