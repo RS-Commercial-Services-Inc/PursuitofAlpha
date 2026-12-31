@@ -11,6 +11,8 @@ import pandas as pd
 from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.metrics import roc_auc_score
 
+from .split_ties import POLICY, resolve_split_ties
+
 LOOKAHEAD = 3
 SEED = 42
 
@@ -36,9 +38,12 @@ def fit_classifier(
     """Fit only the examples explicitly supplied by the caller."""
     if np.unique(y).size != 2:
         raise ValueError("Training requires both classes")
-    return GradientBoostingClassifier(max_depth=3, n_estimators=200, random_state=random_state).fit(
+    model = GradientBoostingClassifier(max_depth=3, n_estimators=200, random_state=random_state).fit(
         X, y
     )
+    model.resolved_splits_ = resolve_split_ties(model, X)
+    model.split_policy_ = POLICY
+    return model
 
 
 def auc_score(y: np.ndarray, scores: np.ndarray) -> float | None:

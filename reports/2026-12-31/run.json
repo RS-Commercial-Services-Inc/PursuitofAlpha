@@ -1,0 +1,61 @@
+{
+  "commit": "881a6918c98322b1e3fd9be09dd33bf43cdccc30",
+  "dirty": false,
+  "execution": {
+    "buy": 0.6,
+    "capital": 100000.0,
+    "commission": 0.0005,
+    "hold": 3,
+    "lookahead": 3,
+    "sell": 0.4,
+    "target": 0.95
+  },
+  "features": [
+    "sma_10",
+    "sma_30",
+    "rsi_14",
+    "z_score_50"
+  ],
+  "machine": "arm64",
+  "model": {
+    "ccp_alpha": 0.0,
+    "criterion": "friedman_mse",
+    "init": null,
+    "learning_rate": 0.1,
+    "loss": "log_loss",
+    "max_depth": 3,
+    "max_features": null,
+    "max_leaf_nodes": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "n_estimators": 200,
+    "n_iter_no_change": null,
+    "random_state": 42,
+    "subsample": 1.0,
+    "tol": 0.0001,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "platform": "Darwin",
+  "python": "3.12.13",
+  "reports": {
+    "holdout.csv": "0963aa212c8b7f74cfa4cc0247bae889dead98b7cfac7b11e3435606b284df15",
+    "results.csv": "83afd72746eecc79a3e7c30bd49dac338e220a1275aecfd3a8ab928425235dde",
+    "walk_forward.csv": "d760117ef231a3d1f84ea92ba9a8f66f72b7437b338bf3a3a8dd5faa7444e3ee"
+  },
+  "snapshot_sha256": "d4b7fa5efcad469b0e228f39e35120fa0c61eabc78fef2d5221df54bcf281d09",
+  "split_policy": "first-equivalent-training-partition-v1",
+  "versions": {
+    "backtrader": "1.9.78.123",
+    "joblib": "1.5.2",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.15.3",
+    "ta": "0.11.0",
+    "yfinance": "1.9.0"
+  }
+}

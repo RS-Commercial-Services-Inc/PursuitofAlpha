@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 506" width="1060" height="506" role="img" aria-labelledby="title desc">
+<title id="title">AAPL results after commissions, version 1.2.0</title>
+<desc id="desc">The strategy trailed buy-and-hold in four of five folds and the overlapping holdout. The largest drawdown was 20.43% in fold 3.</desc>
+<rect width="1060" height="506" rx="12" fill="#f8fafc"/>
+<g font-family="system-ui, sans-serif" fill="#14293c">
+<text x="26" y="38" fill="#14293c" font-size="22" font-weight="700" text-anchor="start">AAPL  /  2026 test windows</text>
+<rect x="695" y="24" width="20" height="12" rx="2" fill="#08685f"/>
+<text x="723" y="36" fill="#08685f" font-size="16" font-weight="600" text-anchor="start">Strategy</text>
+<rect x="854" y="24" width="20" height="12" rx="2" fill="#91511d"/>
+<text x="882" y="36" fill="#91511d" font-size="16" font-weight="600" text-anchor="start">Buy &amp; hold</text>
+<text x="133" y="79" fill="#14293c" font-size="17" font-weight="680" text-anchor="start">Return after fees</text>
+<text x="645" y="79" fill="#14293c" font-size="17" font-weight="680" text-anchor="start">Maximum drawdown</text>
+<path d="M148.0 112 L148.0 452" stroke="#e1e8ee"/>
+<text x="148.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">-15%</text>
+<path d="M195.0 112 L195.0 452" stroke="#e1e8ee"/>
+<text x="195.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">-10%</text>
+<path d="M289.0 112 L289.0 452" stroke="#8399ad"/>
+<text x="289.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">0%</text>
+<path d="M383.0 112 L383.0 452" stroke="#e1e8ee"/>
+<text x="383.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">10%</text>
+<path d="M477.0 112 L477.0 452" stroke="#e1e8ee"/>
+<text x="477.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">20%</text>
+<path d="M571.0 112 L571.0 452" stroke="#e1e8ee"/>
+<text x="571.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">30%</text>
+<path d="M645.0 112 L645.0 452" stroke="#8399ad"/>
+<text x="645.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">0%</text>
+<path d="M719.0 112 L719.0 452" stroke="#e1e8ee"/>
+<text x="719.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">5%</text>
+<path d="M793.0 112 L793.0 452" stroke="#e1e8ee"/>
+<text x="793.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">10%</text>
+<path d="M867.0 112 L867.0 452" stroke="#e1e8ee"/>
+<text x="867.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">15%</text>
+<path d="M941.0 112 L941.0 452" stroke="#e1e8ee"/>
+<text x="941.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">20%</text>
+<path d="M1015.0 112 L1015.0 452" stroke="#e1e8ee"/>
+<text x="1015.0" y="104" fill="#47647c" font-size="13" font-weight="450" text-anchor="middle">25%</text>
+<text x="26" y="145" fill="#14293c" font-size="16" font-weight="600" text-anchor="start">Holdout</text>
+<path d="M26 167 L1034 167" stroke="#acbfce"/>
+<rect x="289.00" y="124" width="31.28" height="12" rx="1" fill="#08685f"/>
+<text x="325.28" y="135" fill="#08685f" font-size="14" font-weight="600" text-anchor="start">3.33%</text>
+<rect x="289.00" y="144" width="104.73" height="12" rx="1" fill="#91511d"/>
+<text x="398.73" y="155" fill="#91511d" font-size="14" font-weight="600" text-anchor="start">11.14%</text>
+<rect x="645.00" y="124" width="114.64" height="12" rx="1" fill="#08685f"/>
+<text x="764.64" y="135" fill="#08685f" font-size="14" font-weight="600" text-anchor="start">7.75%</text>
+<rect x="645.00" y="144" width="134.77" height="12" rx="1" fill="#91511d"/>
+<text x="784.77" y="155" fill="#91511d" font-size="14" font-weight="600" text-anchor="start">9.11%</text>
+<text x="26" y="200" fill="#14293c" font-size="16" font-weight="600" text-anchor="start">Fold 1</text>
+<rect x="289.00" y="179" width="44.31" height="12" rx="1" fill="#08685f"/>
+<text x="338.31" y="190" fill="#08685f" font-size="14" font-weight="600" text-anchor="start">4.71%</text>
+<rect x="241.59" y="199" width="47.41" height="12" rx="1" fill="#91511d"/>
+<text x="236.59" y="210" fill="#91511d" font-size="14" font-weight="600" text-anchor="end">-5.04%</text>
+<rect x="645.00" y="179" width="138.16" height="12" rx="1" fill="#08685f"/>
+<text x="788.16" y="190" fill="#08685f" font-size="14" font-weight="600" text-anchor="start">9.33%</text>
+<rect x="645.00" y="199" width="162.18" height="12" rx="1" fill="#91511d"/>
+<text x="812.18" y="210" fill="#91511d" font-size="14" font-weight="600" text-anchor="start">10.96%</text>
+<text x="26" y="255" fill="#14293c" font-size="16" font-weight="600" text-anchor="start">Fold 2</text>
+<rect x="289.00" y="234" width="40.9" height="12" rx="1" fill="#08685f"/>
+<text x="334.9" y="245" fill="#08685f" font-size="14" font-weight="600" text-anchor="start">4.35%</text>
+<rect x="289.00" y="254" width="225.79" height="12" rx="1" fill="#91511d"/>
+<text x="519.79" y="265" fill="#91511d" font-size="14" font-weight="600" text-anchor="start">24.02%</text>
+<rect x="645.00" y="234" width="127.58" height="12" rx="1" fill="#08685f"/>
+<text x="777.58" y="245" fill="#08685f" font-size="14" font-weight="600" text-anchor="start">8.62%</text>
+<rect x="645.00" y="254" width="75.8" height="12" rx="1" fill="#91511d"/>
+<text x="725.8" y="265" fill="#91511d" font-size="14" font-weight="600" text-anchor="start">5.12%</text>
+<text x="26" y="310" fill="#14293c" font-size="16" font-weight="600" text-anchor="start">Fold 3</text>
+<rect x="182.40" y="289" width="106.6" height="12" rx="1" fill="#08685f"/>
+<text x="177.4" y="300" fill="#08685f" font-size="14" font-weight="600" text-anchor="end">-11.34%</text>
+<rect x="281.57" y="309" width="7.43" height="12" rx="1" fill="#91511d"/>
+<text x="276.57" y="320" fill="#91511d" font-size="14" font-weight="600" text-anchor="end">-0.79%</text>
+<rect x="645.00" y="289" width="302.31" height="12" rx="1" fill="#08685f"/>
+<text x="952.31" y="300" fill="#08685f" font-size="14" font-weight="600" text-anchor="start">20.43%</text>
+<rect x="645.00" y="309" width="181.15" height="12" rx="1" fill="#91511d"/>
+<text x="831.15" y="320" fill="#91511d" font-size="14" font-weight="600" text-anchor="start">12.24%</text>
+<text x="26" y="365" fill="#14293c" font-size="16" font-weight="600" text-anchor="start">Fold 4</text>
+<rect x="289.00" y="344" width="67.92" height="12" rx="1" fill="#08685f"/>
+<text x="361.92" y="355" fill="#08685f" font-size="14" font-weight="600" text-anchor="start">7.23%</text>
+<rect x="289.00" y="364" width="99.59" height="12" rx="1" fill="#91511d"/>
+<text x="393.59" y="375" fill="#91511d" font-size="14" font-weight="600" text-anchor="start">10.59%</text>
+<rect x="645.00" y="344" width="87.1" height="12" rx="1" fill="#08685f"/>
+<text x="737.1" y="355" fill="#08685f" font-size="14" font-weight="600" text-anchor="start">5.88%</text>
+<rect x="645.00" y="364" width="78.37" height="12" rx="1" fill="#91511d"/>
+<text x="728.37" y="375" fill="#91511d" font-size="14" font-weight="600" text-anchor="start">5.30%</text>
+<text x="26" y="420" fill="#14293c" font-size="16" font-weight="600" text-anchor="start">Fold 5</text>
+<rect x="210.35" y="399" width="78.65" height="12" rx="1" fill="#08685f"/>
+<text x="205.35" y="410" fill="#08685f" font-size="14" font-weight="600" text-anchor="end">-8.37%</text>
+<rect x="288.14" y="419" width="0.86" height="12" rx="1" fill="#91511d"/>
+<text x="283.14" y="430" fill="#91511d" font-size="14" font-weight="600" text-anchor="end">-0.09%</text>
+<rect x="645.00" y="399" width="162.03" height="12" rx="1" fill="#08685f"/>
+<text x="812.03" y="410" fill="#08685f" font-size="14" font-weight="600" text-anchor="start">10.95%</text>
+<rect x="645.00" y="419" width="133.95" height="12" rx="1" fill="#91511d"/>
+<text x="783.95" y="430" fill="#91511d" font-size="14" font-weight="600" text-anchor="start">9.05%</text>
+<text x="26" y="484" fill="#47647c" font-size="15" font-weight="450" text-anchor="start">The holdout covers the same dates as folds 4 and 5. Each fold starts with a fresh account.</text>
+</g></svg>

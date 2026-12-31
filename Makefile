@@ -1,7 +1,7 @@
 PYTHON ?= python
 SCAFFOLD_ROOT ?= /tmp/pursuitofalpha-scaffold
 
-.PHONY: tables check-results sensitivity backtest entrypoints full scaffold scaffold-contract test train verify walk-forward evaluate
+.PHONY: replay check-replay tables check-results sensitivity backtest entrypoints full scaffold scaffold-contract test train verify walk-forward evaluate
 
 train:
 	$(PYTHON) -m pipelines.train_pipeline
@@ -26,6 +26,15 @@ sensitivity:
 
 tables:
 	$(PYTHON) -m pipelines.reports
+
+check-replay:
+	$(PYTHON) -m pipelines.reports --check-replay
+
+replay:
+	@test -n "$(SNAPSHOT)" || { echo 'Set SNAPSHOT to your original local AAPL CSV.'; exit 2; }
+	$(PYTHON) -m pipelines.full_pipeline --snapshot "$(SNAPSHOT)"
+	$(PYTHON) -m pipelines.sensitivity
+	$(PYTHON) -m pipelines.reports --check-replay
 
 check-results:
 	$(PYTHON) -m pipelines.reports --check
