@@ -192,7 +192,10 @@ Two GitHub-hosted Linux machines fetched the same input and matched the holdout 
 [same alternative CSV](reports/2026-12-30/linux-walk-forward.csv). AUC changed in folds
 2, 3 and 5. Fold 3 returned -15.51% instead of -14.13%, and fold 5 returned 1.11% instead
 of 7.15%. Five-fold growth was 3.80% versus 11.79% on macOS. Both lagged 29.09% passive
-growth. The cause remains unconfirmed. Cost and bootstrap diagnostics above describe the
+growth. In a local Linux arm64 container with networking off, the same saved input produced
+identical feature arrays and different fitted tree splits compared with macOS arm64. The
+first five trees of each fold had matching split structures. The exact numerical cause
+remains unconfirmed. Cost and bootstrap diagnostics above describe the
 macOS reference only. A separate request returned 3,431 bars and was excluded because the
 fingerprint differed. These comparisons ran at the original study commit `3c75caf`.
 
@@ -208,7 +211,9 @@ AUC is (positive-negative wins + half the ties) / all positive-negative pairs. E
 is ending equity / starting cash minus one. Maximum drawdown is one minus trough / prior peak
 for the worst decline. The [dictionary](data_dictionary.csv) defines the 22 reader fields.
 `make tables` rewrites only that reader table. CI checks its exact bytes, the independent
-arithmetic and the estimator and broker on synthetic data. These checks cannot verify each
+arithmetic and the estimator and broker on synthetic data. The seeded synthetic AUC is
+0.528260 on macOS and 0.527125 on Linux. Each platform has its own regression value, with
+the same 45 trades and $86,707.94 final equity. These checks cannot verify each
 underlying forecast or fill without the private input.
 
 The [Yahoo redistribution guidance](https://help.yahoo.com/kb/SLN2352.html) is why the raw

@@ -1,6 +1,7 @@
 """Black-box regression checks plus exact checks for the immutable published tables."""
 
 import hashlib
+import platform
 
 import pytest
 
@@ -28,7 +29,14 @@ def test_seeded_reference_estimator_and_broker():
     model, record = fit_window(data, start)
     assert (model.n_estimators_, model.max_depth, model.random_state) == (200, 3, 42)
     assert record["test_labels"] == 188
-    assert record["auc"] == pytest.approx(0.5282601293837248, abs=1e-12)
+    # These are independent measurements with the same seed and dependency lock.
+    # Keep exact per-platform targets. An across-platform tolerance hides regressions.
+    reference = {"Darwin": 0.5282601293837248, "Linux": 0.5271251844285552}
+    system = platform.system()
+    if system in reference:
+        assert record["auc"] == pytest.approx(reference[system], abs=1e-12)
+    else:
+        assert any(abs(record["auc"] - v) < 1e-12 for v in reference.values())
     result = backtest_report(model, data.iloc[start:])
     assert result["entries"] == 45
     assert result["final_value"] == pytest.approx(86707.93761340244, abs=1e-6)
