@@ -121,6 +121,7 @@ def record_run(
         },
         "features": features,
         "model": model.get_params(),
+        "split_policy": getattr(model, "split_policy_", "native"),
         "execution": dict(
             lookahead=LOOKAHEAD,
             hold=HOLD,
